@@ -6,8 +6,7 @@
 Thumbs.db
 
 # Editors
-.vscode/*
-!.vscode/settings.json
+.vscode/
 
 # Only ever here by accident — the game has no dependencies and no build step.
 node_modules/
