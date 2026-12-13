@@ -69,7 +69,14 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
       'div.hud-actions',
       {},
       el('button.btn.hud-btn', { type: 'button', 'data-i18n': 'shop.open', onclick: () => onShop?.() }),
-      el('button.btn.hud-btn', { type: 'button', 'data-i18n': 'picker.title', onclick: () => onJobs?.() }),
+      // Two labels, one shown: "Serviços disponíveis" alone is a third of a
+      // phone's width, and the phone's bar has to fit on one row.
+      el(
+        'button.btn.hud-btn',
+        { type: 'button', onclick: () => onJobs?.() },
+        el('span.hud-btn-long', { 'data-i18n': 'picker.title' }),
+        el('span.hud-btn-short', { 'data-i18n': 'picker.short' }),
+      ),
       musicButton(),
       soundButton(),
     ),

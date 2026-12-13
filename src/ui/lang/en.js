@@ -423,6 +423,7 @@ export default {
 
   // ---- job board -----------------------------------------------------------
   'picker.title': 'Jobs available',
+  'picker.short': 'Jobs',
   'picker.intro': '{done} of {total} properties surveyed. Pick the next one.',
   'picker.property': 'Property',
   'picker.area': 'Area',

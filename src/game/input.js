@@ -52,8 +52,8 @@ const MOVE_KEYS = {
  * Three signals, because no one of them is enough alone:
  *
  *   * a coarse pointer — a phone or a tablet, whatever its width;
- *   * a viewport under 720 px, the width at which the rail already moves to
- *     the bottom, and cramped for a mouse too;
+ *   * a viewport under 720 px, or under 500 px tall (a phone on its side),
+ *     where the rail already moves to the bottom, and cramped for a mouse too;
  *   * a touch having actually happened, which is the case NO media query can
  *     express: a convertible reports a FINE primary pointer right up until
  *     somebody puts a finger on the screen.
@@ -67,7 +67,7 @@ const MOVE_KEYS = {
  * screen full of buttons that need to be just as reachable. `main.js` calls
  * this once at boot, long before there is a canvas to put a thumbstick on.
  */
-const narrowMq = typeof matchMedia === 'function' ? matchMedia('(max-width: 720px)') : null;
+const narrowMq = typeof matchMedia === 'function' ? matchMedia('(max-width: 720px), (max-height: 500px)') : null;
 const coarseMq = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null;
 let touchHappened = false;
 

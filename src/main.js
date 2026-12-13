@@ -210,6 +210,16 @@ const hud = makeHud(root, {
 });
 const toolbar = makeToolbar({ root, tools, onSelect: selectTool });
 
+// The bar and the rail change size on their own (a label switching language,
+// the bar wrapping, fonts arriving), and what sits between them has to follow.
+if (typeof ResizeObserver === 'function') {
+  const chrome = new ResizeObserver(() => measureSafeArea());
+  for (const sel of ['.hud-bar', '.toolbar']) {
+    const node = root.querySelector(sel);
+    if (node) chrome.observe(node);
+  }
+}
+
 // ------------------------------------------------------------------- view ---
 
 /** Everything the renderer and overlays need for one frame. */
@@ -271,9 +281,32 @@ function buildView(alpha = 1) {
   };
 }
 
+/**
+ * Publish how much of the screen the top bar and the tool rail take, as
+ * `--hud-h` and `--rail-h` on the root element.
+ *
+ * On a phone everything else is stacked between those two, and both change
+ * height: the bar wraps to a second row on a narrow screen, the rail's caption
+ * band comes and goes, a notch adds an inset. Fixed rem offsets guessed at
+ * those heights are what put the roteiro under the bar and the toasts on top
+ * of the rail. `--rail-h` is zero while the rail is the vertical one.
+ */
+function syncChromeVars(view) {
+  const style = document.documentElement.style;
+  const bar = root.querySelector('.hud-bar');
+  if (bar) style.setProperty('--hud-h', `${Math.round(bar.getBoundingClientRect().bottom - view.top)}px`);
+  const rail = root.querySelector('.toolbar');
+  if (rail) {
+    const r = rail.getBoundingClientRect();
+    const atBottom = r.height > 0 && getComputedStyle(rail).flexDirection === 'row';
+    style.setProperty('--rail-h', atBottom ? `${Math.round(view.bottom - r.top)}px` : '0px');
+  }
+}
+
 function measureSafeArea() {
   if (!canvas) return;
   const view = canvas.getBoundingClientRect();
+  syncChromeVars(view);
   const inset = { top: 0, right: 0, bottom: 0, left: 0 };
 
   for (const sel of ['.hud-bar', '.checklist', '.toolbar', '.field-actions', '.thumbstick']) {
@@ -290,7 +323,11 @@ function measureSafeArea() {
     // bar count as a left inset AND a right inset — both 1280 px — which walled
     // off the whole canvas and put every marker straight back in the corner the
     // insets exist to keep it out of.
-    const band = r.width >= view.width * 0.6;
+    // The rail laid out as a row is a bottom band at any width. On a phone on
+    // its side it is under 60% of the screen, and counting it as a SIDE put
+    // the scale bar and the edge markers behind it.
+    const band =
+      r.width >= view.width * 0.6 || (sel === '.toolbar' && getComputedStyle(node).flexDirection === 'row');
     if (band) {
       if (r.top - view.top <= view.height / 2) inset.top = Math.max(inset.top, r.bottom - view.top);
       else inset.bottom = Math.max(inset.bottom, view.bottom - r.top);

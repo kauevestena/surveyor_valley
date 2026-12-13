@@ -435,6 +435,7 @@ export default {
 
   // ---- job board -----------------------------------------------------------
   'picker.title': 'Serviços disponíveis',
+  'picker.short': 'Serviços',
   'picker.intro': '{done} de {total} propriedades levantadas. Escolha a próxima.',
   'picker.property': 'Propriedade',
   'picker.area': 'Área',

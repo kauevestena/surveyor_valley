@@ -818,7 +818,7 @@
 
 /* The rail moves to the bottom centre below 720 px; keep the stick clear of it
    by putting it above the rail rather than beside it. */
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) {
   .thumbstick {
     bottom: 5.2rem;
     width: 6.5rem;
@@ -1102,7 +1102,7 @@ html.is-touch .theory-peek {
   font-size: 0.82rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) {
   /* The checklist used to be `display: none` here, which deleted the panel
      saying what the job wants next from every phone — while `hud.js` was
      already building a collapse toggle and defaulting it to CLOSED on a coarse
@@ -1623,7 +1623,7 @@ html.is-touch .checklist {
    Scoped to the same breakpoint that puts it there. A tablet is `is-touch`
    and wider than this, and keeps the vertical rail — so none of it applies.
 */
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) {
   /*
      The rail WRAPS, and that is a fix rather than a nicety. Eight tools at the
      old 46 px already measured 424 px, wider than a 375 px iPhone: the
@@ -1757,7 +1757,7 @@ html.is-touch .hud-actions {
    On a phone the four buttons alone are as wide as the screen, so they get a
    row of their own, right-aligned, above the scrolling status fields.
 */
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) {
   html.is-touch .hud-bar {
     flex-wrap: wrap;
     row-gap: 0.35rem;
@@ -1794,11 +1794,251 @@ html.is-touch .hud-actions {
    Wide tables (the field book has ten columns) scroll inside the dialog
    instead of pushing it past the screen edge.
 */
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) {
   html.is-touch .modal .tbl {
     display: block;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+/*
+   The roteiro and the banner hang just under the top bar, wherever its bottom
+   actually is. They were at fixed offsets (4rem, 3.2rem) tuned for a mouse,
+   and the touch bar, with its 56 px buttons, is 77 px tall on a tablet: both
+   sat under it. `--hud-h` is measured in `main.js`; the fallbacks are the old
+   values.
+*/
+.checklist {
+  top: calc(var(--hud-h, 3.6rem) + 0.35rem);
+}
+
+.banner {
+  top: calc(var(--hud-h, 2.8rem) + 0.4rem);
+}
+
+/* Only the phone's bar uses the short "Serviços" / "Jobs". */
+.hud-btn-short {
+  display: none;
+}
+
+/* ---- phone: compact chrome, and nothing stacked on anything else -------- */
+/*
+   Measured on a 390 x 664 phone before this block: the top bar was 118 px (two
+   rows of 56 px buttons), the tool rail 158 px (two rows, plus a caption band)
+   — 41% of the screen before any of the valley. And they collided: the roteiro
+   sat at a fixed 3.6rem, under the second row of the bar; the toasts, at a
+   fixed 1.5rem from the bottom, landed on the rail; the thumbstick overlapped
+   the rail's top row.
+
+   So, on a phone (narrow, or a phone on its side):
+     * targets are 44 px, the platform minimum, rather than 56 — a phone
+       cannot afford 56 on every control and still show the map;
+     * the bar is one row: no wordmark, the short jobs label, the status
+       fields scrolling in whatever width is left. Too narrow for that and the
+       buttons wrap to a row of their own;
+     * the rail is one row, its buttons shrinking to fit the width rather than
+       wrapping;
+     * everything between the two is placed from `--hud-h` and `--rail-h`,
+       which `main.js` measures, instead of from guesses at their heights.
+*/
+@media (max-width: 720px), (max-height: 500px) {
+  html.is-touch {
+    --tap: 44px;
+    --tap-gap: 0.3rem;
+  }
+
+  html.is-touch .hud-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.25rem;
+    column-gap: 0.5rem;
+    padding: calc(0.3rem + env(safe-area-inset-top, 0px)) calc(0.5rem + env(safe-area-inset-right, 0px)) 0.3rem
+      calc(0.5rem + env(safe-area-inset-left, 0px));
+    border-bottom-width: 2px;
+    font-size: 0.8rem;
+  }
+
+  html.is-touch .hud-brand {
+    display: none;
+  }
+
+  html.is-touch .hud-scroll {
+    order: 0;
+    flex: 1 1 8rem;
+    gap: 0.75rem;
+  }
+
+  html.is-touch .hud-actions {
+    order: 0;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    margin-left: auto;
+  }
+
+  html.is-touch .hud-actions .hud-btn {
+    font-size: 0.82rem;
+    padding: 0 0.55rem;
+    min-width: 0;
+  }
+
+  html.is-touch .hud-actions .hud-sound {
+    min-width: 2.4rem;
+    font-size: 1.05rem;
+  }
+
+  html.is-touch .hud-btn-long {
+    display: none;
+  }
+
+  html.is-touch .hud-btn-short {
+    display: inline;
+  }
+
+  html.is-touch .hud-label {
+    font-size: 0.58rem;
+  }
+
+  html.is-touch .hud-clock {
+    padding: 0.05rem 0.5rem;
+  }
+
+  html.is-touch .hud-clock-face {
+    font-size: 0.92rem;
+  }
+
+  /* -- the rail: one row, shrinking to the width ------------------------- */
+
+  html.is-touch .toolbar {
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    gap: 0.25rem;
+    padding: 0.4rem 0.4rem 1.3rem;
+    border-width: 2px;
+    border-radius: 12px;
+    bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.is-touch .tool-btn {
+    flex: 0 1 var(--tap);
+    min-width: 1.9rem;
+    width: var(--tap);
+    height: var(--tap);
+  }
+
+  html.is-touch .tool-btn svg {
+    max-width: 75%;
+    height: auto;
+  }
+
+  html.is-touch .tool-btn.is-active .tool-label {
+    bottom: 0.15rem;
+    font-size: 0.66rem;
+    line-height: 1.35;
+    padding: 0 0.45rem;
+    border-width: 1px;
+  }
+
+  /* -- what sits between the bar and the rail --------------------------- */
+
+  html.is-touch .checklist {
+    top: calc(var(--hud-h, 3.6rem) + 0.35rem);
+    width: min(250px, 62vw);
+    padding: 0.2rem 0.6rem;
+    border-width: 2px;
+    /* Ends above the toasts, which sit 7rem over the rail and can run to two
+       lines; the rest of the list scrolls inside the panel. */
+    max-height: calc(100dvh - var(--hud-h, 4rem) - var(--rail-h, 5rem) - 11.5rem);
+  }
+
+  html.is-touch .checklist-item {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
+  }
+
+  html.is-touch .checklist-toggle {
+    min-height: 2.25rem;
+    font-size: 0.74rem;
+  }
+
+  html.is-touch .checklist:not(.is-collapsed) .checklist-toggle {
+    margin-bottom: 0.3rem;
+  }
+
+  /* Under the bar on the left, so it never meets the roteiro on the right. */
+  html.is-touch .banner {
+    top: calc(var(--hud-h, 3.6rem) + 0.45rem);
+    left: calc(0.5rem + env(safe-area-inset-left, 0px));
+    transform: none;
+    max-width: calc(100vw - min(250px, 62vw) - 1.75rem);
+    font-size: 0.78rem;
+    padding: 0.3rem 0.75rem;
+  }
+
+  html.is-touch .thumbstick {
+    width: 5.75rem;
+    height: 5.75rem;
+    left: calc(0.6rem + env(safe-area-inset-left, 0px));
+    bottom: calc(var(--rail-h, 5rem) + 0.6rem);
+  }
+
+  html.is-touch .thumbstick-knob {
+    width: 2.6rem;
+    height: 2.6rem;
+    margin: -1.3rem 0 0 -1.3rem;
+  }
+
+  /* Right of the stick, just above the rail; wraps if it has to. */
+  html.is-touch .field-actions {
+    left: calc(7rem + env(safe-area-inset-left, 0px));
+    right: calc(0.5rem + env(safe-area-inset-right, 0px));
+    transform: none;
+    bottom: calc(var(--rail-h, 5rem) + 0.6rem);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
+  }
+
+  /* Above the stick, so a message never covers a control. */
+  html.is-touch .toasts {
+    bottom: calc(var(--rail-h, 5rem) + 7rem);
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  /* On its side there is room beside the stick, and 7rem up is the middle of
+     the screen, which is where the surveyor is standing. Left-anchored in the
+     column between the stick and the roteiro, so neither can be covered. */
+  @media (orientation: landscape) {
+    html.is-touch .toasts {
+      bottom: calc(var(--rail-h, 5rem) + 0.5rem);
+      left: calc(7rem + env(safe-area-inset-left, 0px));
+      transform: none;
+      align-items: flex-start;
+      max-width: calc(100vw - 7rem - min(250px, 62vw) - 1.75rem - env(safe-area-inset-right, 0px));
+    }
+
+    html.is-touch .toast {
+      max-width: 100%;
+    }
+
+    html.is-touch .checklist {
+      max-height: calc(100dvh - var(--hud-h, 4rem) - var(--rail-h, 5rem) - 4rem);
+    }
+
+    /* The station's buttons take that same strip, so the toasts go up a row. */
+    html.is-touch #app:has(.field-actions:not([hidden])) .toasts {
+      bottom: calc(var(--rail-h, 5rem) + 3.7rem);
+    }
+  }
+
+  html.is-touch .toast {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.8rem;
+    border-width: 2px;
+    max-width: calc(100vw - 1.5rem);
   }
 }
