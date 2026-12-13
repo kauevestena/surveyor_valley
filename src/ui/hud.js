@@ -52,7 +52,10 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
           height: '9',
         }),
       ),
-      field('hud.property', 'hud-property'),
+      // The one field allowed to shrink: "Chácara Vista Alegre — Jovelina
+      // Sebastiana" is a quarter of a laptop's width on its own. It ends in an
+      // ellipsis instead, with the whole name on hover.
+      field('hud.property', 'hud-property', '.hud-field-property'),
       el(
         'div.hud-clock',
         {},
@@ -69,10 +72,31 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
       'div.hud-actions',
       {},
       el('button.btn.hud-btn', { type: 'button', 'data-i18n': 'shop.open', onclick: () => onShop?.() }),
-      el('button.btn.hud-btn', { type: 'button', 'data-i18n': 'picker.title', onclick: () => onJobs?.() }),
+      // Two labels, one shown: "Serviços disponíveis" alone is a third of a
+      // phone's width, and the phone's bar has to fit on one row.
+      el(
+        'button.btn.hud-btn',
+        { type: 'button', onclick: () => onJobs?.() },
+        el('span.hud-btn-long', { 'data-i18n': 'picker.title' }),
+        el('span.hud-btn-short', { 'data-i18n': 'picker.short' }),
+      ),
       musicButton(),
       soundButton(),
     ),
+  );
+
+  // The status strip scrolls sideways when it does not fit, with no scrollbar.
+  // A mouse wheel only scrolls vertically, so turn that into sideways here, or
+  // a mouse user has no way to reach the last fields.
+  const strip = bar.querySelector('.hud-scroll');
+  strip.addEventListener(
+    'wheel',
+    (ev) => {
+      if (strip.scrollWidth <= strip.clientWidth || Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+      strip.scrollLeft += ev.deltaY;
+      ev.preventDefault();
+    },
+    { passive: false },
   );
 
   /**
@@ -240,7 +264,9 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
     update(view) {
       const { parcel, service, station, progress, inventory, difficulty, money = 0 } = view;
 
-      byId('hud-property').textContent = parcel ? `${parcel.propertyName} — ${parcel.owner}` : t('common.none');
+      const property = byId('hud-property');
+      property.textContent = parcel ? `${parcel.propertyName} — ${parcel.owner}` : t('common.none');
+      property.title = property.textContent;
       byId('hud-clock').textContent = clockFor(service?.elapsedMs ?? 0);
       byId('hud-elapsed').textContent = service ? fmtDuration(service.elapsedMs) : '0:00';
       const moneyNode = byId('hud-money');

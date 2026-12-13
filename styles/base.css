@@ -94,6 +94,13 @@ body {
      box — two 56 px buttons 4 px apart are still one 116 px mistake. */
   --tap: 56px;
   --tap-gap: 0.55rem;
+
+  /* How much of the screen the top bar and the tool rail take, measured and
+     overwritten by `main.js` (`syncChromeVars`); the panels between them are
+     placed from these. The defaults only last until the first measurement:
+     the desktop bar's height, and no rail across the bottom. */
+  --hud-h: 3.6rem;
+  --rail-h: 0px;
 }
 
 body {

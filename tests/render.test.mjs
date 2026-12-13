@@ -19,7 +19,7 @@ import { classGrid, paintBase, paintDetail, shadeField, GRASS_COVER } from '../s
 import { makeTerrain, SOIL_IDS } from '../src/world/terrain.js';
 import { buildWorld } from '../src/world/world.js';
 import { DIFFICULTY } from '../src/core/state.js';
-import { makeCamera, ZOOM_LADDER, ZOOM_DEFAULT } from '../src/render/camera.js';
+import { makeCamera, ZOOM_LADDER, ZOOM_DEFAULT, defaultZoomFor, MIN_VIEW_METRES } from '../src/render/camera.js';
 import { UI, UI_FONT, alpha, tintOf } from '../src/render/tokens.js';
 import fs from 'node:fs';
 
@@ -996,6 +996,28 @@ test('zoom steps rung to rung and stays inside the ladder', () => {
 
   cam.setZoom(30);
   assert.ok(ZOOM_LADDER.includes(cam.zoom), 'setZoom must snap to a rung');
+});
+
+test('a small screen starts further out, and a large one keeps the default', () => {
+  // Desktop and tablet keep the default; nothing a laptop player knew changes.
+  assert.equal(defaultZoomFor(1440, 900), ZOOM_DEFAULT);
+  assert.equal(defaultZoomFor(1280, 720), ZOOM_DEFAULT);
+  assert.equal(defaultZoomFor(768, 1024), ZOOM_DEFAULT);
+  assert.equal(defaultZoomFor(2560, 1440), ZOOM_DEFAULT, 'a big screen must not zoom IN past the default');
+
+  // A phone, upright or sideways, starts at the art's own x1.
+  for (const [w, h] of [[390, 664], [360, 640], [844, 390], [320, 480]]) {
+    const z = defaultZoomFor(w, h);
+    assert.equal(z, PX_PER_M, `${w}x${h} should start at ${PX_PER_M} px/m, got ${z}`);
+    assert.ok(Math.min(w, h) / z >= MIN_VIEW_METRES, `${w}x${h} shows too little ground`);
+  }
+
+  // Whatever it picks is a field rung: on the ladder, a whole art scale, and
+  // never so far out that the plan view takes over.
+  for (let w = 320; w <= 3000; w += 37) {
+    const z = defaultZoomFor(w, Math.round(w * 0.6));
+    assert.ok(ZOOM_LADDER.includes(z) && z % PX_PER_M === 0 && z <= ZOOM_DEFAULT, `bad default ${z} for width ${w}`);
+  }
 });
 
 test('zooming toward a point keeps that point under the cursor', () => {
