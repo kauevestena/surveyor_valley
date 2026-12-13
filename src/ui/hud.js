@@ -52,7 +52,10 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
           height: '9',
         }),
       ),
-      field('hud.property', 'hud-property'),
+      // The one field allowed to shrink: "Chácara Vista Alegre — Jovelina
+      // Sebastiana" is a quarter of a laptop's width on its own. It ends in an
+      // ellipsis instead, with the whole name on hover.
+      field('hud.property', 'hud-property', '.hud-field-property'),
       el(
         'div.hud-clock',
         {},
@@ -80,6 +83,20 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
       musicButton(),
       soundButton(),
     ),
+  );
+
+  // The status strip scrolls sideways when it does not fit, with no scrollbar.
+  // A mouse wheel only scrolls vertically, so turn that into sideways here, or
+  // a mouse user has no way to reach the last fields.
+  const strip = bar.querySelector('.hud-scroll');
+  strip.addEventListener(
+    'wheel',
+    (ev) => {
+      if (strip.scrollWidth <= strip.clientWidth || Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+      strip.scrollLeft += ev.deltaY;
+      ev.preventDefault();
+    },
+    { passive: false },
   );
 
   /**
@@ -247,7 +264,9 @@ export function makeHud(root, { onShop, onJobs, onBatch, onToggleSetting, onChec
     update(view) {
       const { parcel, service, station, progress, inventory, difficulty, money = 0 } = view;
 
-      byId('hud-property').textContent = parcel ? `${parcel.propertyName} — ${parcel.owner}` : t('common.none');
+      const property = byId('hud-property');
+      property.textContent = parcel ? `${parcel.propertyName} — ${parcel.owner}` : t('common.none');
+      property.title = property.textContent;
       byId('hud-clock').textContent = clockFor(service?.elapsedMs ?? 0);
       byId('hud-elapsed').textContent = service ? fmtDuration(service.elapsedMs) : '0:00';
       const moneyNode = byId('hud-money');

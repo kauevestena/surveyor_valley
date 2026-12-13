@@ -65,8 +65,8 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  padding: 0.55rem 1rem 0.55rem 4.6rem;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
   background: linear-gradient(var(--wood-light), var(--wood) 55%, var(--wood-dark));
   border-bottom: 3px solid var(--wood-shadow);
   box-shadow: 0 3px 10px rgba(40, 24, 8, 0.4);
@@ -1721,10 +1721,70 @@ html.is-touch .checklist {
 /*
    The status fields scroll sideways inside `.hud-scroll`; Store, Jobs and the
    sound switches used to scroll away with them and now sit outside it, pinned
-   to the right edge. `display: contents` off-touch leaves a desktop untouched.
+   to the right edge.
+
+   This was `display: contents` off-touch, so a desktop kept the old single
+   scrolling bar — and at 1440 px its contents were 1670 px wide, so Store,
+   Jobs and both sound switches were past the right edge with no scrollbar to
+   say so. Every screen gets the strip now; on a desktop the property name
+   shrinks first (`.hud-field-property`), and the strip scrolls only past that.
 */
+.hud-bar {
+  overflow: visible;
+}
+
 .hud-scroll {
-  display: contents;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hud-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hud-scroll > * {
+  flex: none;
+}
+
+.hud-scroll > .hud-field-property {
+  flex: 0 1 auto;
+  min-width: 7rem;
+}
+
+.hud-field-property .hud-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-actions {
+  flex: none;
+}
+
+/* The short "Serviços" / "Jobs", for a phone or a laptop. */
+.hud-btn-short {
+  display: none;
+}
+
+/* A laptop cannot spare 180 px for the wordmark AND the long jobs label. */
+@media (max-width: 1599px) {
+  .hud-btn-long {
+    display: none;
+  }
+
+  .hud-btn-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 1279px) {
+  .hud-brand {
+    display: none;
+  }
 }
 
 html.is-touch .hud-bar {
@@ -1816,11 +1876,6 @@ html.is-touch .hud-actions {
 
 .banner {
   top: calc(var(--hud-h, 2.8rem) + 0.4rem);
-}
-
-/* Only the phone's bar uses the short "Serviços" / "Jobs". */
-.hud-btn-short {
-  display: none;
 }
 
 /* ---- phone: compact chrome, and nothing stacked on anything else -------- */
