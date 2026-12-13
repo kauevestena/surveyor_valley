@@ -48,6 +48,30 @@ export const ZOOM_MAX = ZOOM_LADDER[ZOOM_LADDER.length - 1];
 export const ZOOM_DEFAULT = 32;
 
 /**
+ * The least ground the SHORTER side of the screen should show before the player
+ * has picked a zoom of their own. A laptop at the default zoom shows 22 m or
+ * more; a phone held upright at the same zoom showed 12 m, which put the next
+ * corner off the screen nearly every time.
+ */
+export const MIN_VIEW_METRES = 20;
+
+/**
+ * The starting zoom for a viewport of `vw` x `vh` CSS pixels: the closest field
+ * rung, no closer than `ZOOM_DEFAULT`, that still shows `MIN_VIEW_METRES`
+ * across the shorter side. A desktop keeps 32; a phone gets 16, which is the
+ * art at x1 and still on the integer-scale ladder, so nothing goes soft.
+ */
+export function defaultZoomFor(vw, vh) {
+  const short = Math.min(vw, vh);
+  if (!(short > 0)) return ZOOM_DEFAULT;
+  let best = PX_PER_M; // the widest field rung; below it the plan view takes over
+  for (const z of ZOOM_LADDER) {
+    if (z >= PX_PER_M && z <= ZOOM_DEFAULT && short / z >= MIN_VIEW_METRES) best = z;
+  }
+  return best;
+}
+
+/**
  * Knock strengths, in metres of throw at the default zoom.
  *
  * Small numbers: this is a thump you feel, not a screen shake you notice. A

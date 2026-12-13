@@ -12,7 +12,7 @@ import { randomSeed, makeRng } from './core/rng.js';
 
 import { buildWorld } from './world/world.js';
 
-import { makeCamera, KNOCK } from './render/camera.js';
+import { makeCamera, KNOCK, defaultZoomFor } from './render/camera.js';
 import { makeAtlas } from './render/atlas.js';
 import { makeGroundBaker } from './render/groundbake.js';
 import { makeOverlays } from './render/overlays.js';
@@ -95,6 +95,24 @@ const overlayCanvas = document.getElementById('overlay');
 
 const store = makeStore(makeInitialState());
 const camera = makeCamera();
+
+/**
+ * Whether the player has zoomed by hand. Until they have, the zoom is the one
+ * that suits the screen (`defaultZoomFor`), and it follows the screen if that
+ * changes size enough to want a different rung. `lastAutoZoom` is what was last
+ * applied, so a resize that does not change the answer (a phone's address bar
+ * sliding away) leaves alone a zoom that `frameTheFigure` pulled out.
+ */
+let zoomPicked = false;
+let lastAutoZoom = null;
+
+function applyScreenZoom({ force = false } = {}) {
+  if (zoomPicked) return;
+  const want = defaultZoomFor(camera.vw, camera.vh);
+  if (!force && want === lastAutoZoom) return;
+  lastAutoZoom = want;
+  camera.setZoom(want);
+}
 const atlas = makeAtlas();
 const overlays = makeOverlays({ camera });
 const planView = makePlanView({ camera });
@@ -1577,6 +1595,8 @@ async function startGame({ seed, difficulty, name = '', look = null }) {
   player = makePlayer(spawn);
   assistant = placeBeside(world, spawn);
   camera.snapTo(spawn);
+  zoomPicked = false;
+  applyScreenZoom({ force: true });
   bakeAround(spawn);
 
   begin();
@@ -1771,7 +1791,9 @@ async function restoreGame(saved) {
   assistant = placeBeside(world, spot);
   player.facing = s.player.facing || 'S';
   camera.snapTo(spot);
-  if (s.settings?.zoom) camera.setZoom(s.settings.zoom);
+  zoomPicked = !!s.settings?.zoomPicked;
+  if (zoomPicked && s.settings?.zoom) camera.setZoom(s.settings.zoom);
+  else applyScreenZoom({ force: true });
   setAngleFormat(s.settings?.angleFormat || 'dms');
   bakeAround(spot);
 
@@ -1834,8 +1856,15 @@ bus.on(EV.LANG_CHANGED, () => {
   refreshUI();
 });
 
+// Any zoom by wheel, key or pinch is the player's choice, and from then on the
+// screen size no longer overrides it.
+bus.on(EV.CAMERA_ZOOM, () => {
+  zoomPicked = true;
+});
+
 window.addEventListener('resize', () => {
   display?.resize();
+  if (display) applyScreenZoom();
   measureSafeArea();
 });
 
@@ -1855,6 +1884,7 @@ function snapshotForSave() {
   s.player.n = player.n;
   s.player.facing = player.facing;
   s.settings.zoom = camera.zoom;
+  s.settings.zoomPicked = zoomPicked;
   return s;
 }
 

@@ -121,6 +121,13 @@ export function makeInitialState(overrides = {}) {
     settings: {
       /** Screen pixels per metre; must be a rung of the camera's zoom ladder. */
       zoom: 32,
+      /**
+       * True once the player has zoomed by hand. Until then the zoom follows
+       * the screen (`defaultZoomFor`), so a phone starts further out than a
+       * laptop. Absent in older saves, which therefore start from the screen's
+       * default too: they always wrote 32, chosen or not.
+       */
+      zoomPicked: false,
       /** 'dms' or 'gon'. */
       angleFormat: 'dms',
       compRule: 'bowditch',
